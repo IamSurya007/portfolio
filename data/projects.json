@@ -1,11 +1,26 @@
 [
   {
+    "id": 9,
+    "title": "Feminaura — Company Website",
+    "description": "Freelance build of the website for a menstrual-wellbeing startup, developed from the designer's Figma files. Scroll-driven animations and video, an MDX blog and SEO basics, deployed on Vercel with a custom Hostinger domain.",
+    "techStack": ["Next.js", "TypeScript", "Tailwind CSS", "GSAP", "MDX", "Playwright", "Vercel"],
+    "image": "/project-feminaura-web.jpg",
+    "liveUrl": "https://www.feminauraplus.com/"
+  },
+  {
+    "id": 10,
+    "title": "Feminaura — Mobile App",
+    "description": "Freelance Flutter app built from scratch for cycle tracking and daily wellbeing: period calendar, reflections, readiness score and Bluetooth wearable sessions, backed by Firebase and on-device storage.",
+    "techStack": ["Flutter", "Dart", "Firebase", "Isar", "Bluetooth LE", "go_router", "Bitbucket Pipelines"],
+    "image": "/project-feminaura-app.jpg"
+  },
+  {
     "id": 1,
-    "title": "Spendly — Personal Finance OS",
-    "description": "A Flutter + Next.js personal finance platform unifying expense tracking, budgeting, loan management, and recurring investment tracking. Features SMS auto-parsed expense capture, receipt OCR, and a NestJS + PostgreSQL backend powering real-time sync between mobile and web.",
-    "techStack": ["Flutter", "Next.js", "NestJS", "PostgreSQL", "TypeScript"],
+    "title": "Fiscora — Personal Finance OS",
+    "description": "A personal finance platform for tracking expenses, budgets, loans and investments across an offline-first Flutter app and a Next.js web dashboard. Features SMS-based expense capture with duplicate detection, a RAG-powered AI assistant and a NestJS + PostgreSQL backend.",
+    "techStack": ["Flutter", "Next.js", "NestJS", "PostgreSQL", "TypeScript", "Qdrant"],
     "image": "/project-spendly.jpg",
-    "liveUrl": "https://spendly-web-psi.vercel.app/",
+    "liveUrl": "https://fiscora-app.vercel.app/",
     "githubUrl": "https://github.com/IamSurya007/spendly"
   },
   {

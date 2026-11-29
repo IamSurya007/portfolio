@@ -152,8 +152,8 @@ export default function Home() {
             {featuredProjects.map((p, i) => (
               <AnimatedSection key={p.id} delay={i * 0.08} className="h-full">
                 <a
-                  href={p.liveUrl}
-                  target="_blank"
+                  href={p.liveUrl ?? "/projects"}
+                  target={p.liveUrl ? "_blank" : undefined}
                   rel="noopener noreferrer"
                   className="group flex h-full flex-col rounded-2xl border border-border bg-surface/70 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]"
                 >

@@ -27,6 +27,20 @@ export const experiences: Experience[] = [
     ],
   },
   {
+    role: "Freelance Full-Stack Developer",
+    company: "Feminaura",
+    duration: "May 2026 – Present",
+    location: "Remote",
+    badges: ["Web + mobile", "Built from scratch", "Live on feminauraplus.com"],
+    achievements: [
+      "Built Feminaura's menstrual-wellbeing Flutter app from scratch: onboarding, Google sign-in, cycle calendar, period logging, daily reflections and a readiness score, with local storage in Isar",
+      "Developed and launched the company website with Next.js, TypeScript, Tailwind CSS and GSAP from the designer's Figma files, then deployed it on Vercel with a custom domain from Hostinger",
+      "Integrated a Bluetooth Low Energy wearable: scanning, auto-reconnect with exponential backoff, battery status, and timed sessions that keep running in an Android foreground service",
+      "Secured cloud data with per-user Firestore rules and set up a Bitbucket Pipelines workflow for Android APK builds",
+      "Added scroll-driven animations with reduced-motion support, a file-based MDX blog with RSS and sitemap, social previews, Google Analytics and Playwright end-to-end tests"
+    ],
+  },
+  {
     role: "Software Developer",
     company: "7 Dots Smart Solutions",
     duration: "Dec 2024 – Nov 2025",

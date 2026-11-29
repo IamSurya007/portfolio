@@ -21,24 +21,30 @@ export default function ProjectsPage() {
               <div className="mb-6 flex items-center justify-between">
                 <span className="eyebrow">{String(index + 1).padStart(2, "0")}</span>
                 <div className="flex items-center gap-1">
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${project.title} source code`}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
-                  >
-                    <Github className="h-4 w-4" />
-                  </a>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-9 items-center gap-1 rounded-full border border-border px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
-                  >
-                    Live
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} source code`}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+                    >
+                      <Github className="h-4 w-4" />
+                    </a>
+                  )}
+                  {project.liveUrl ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-9 items-center gap-1 rounded-full border border-border px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      Live
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <span className="flex h-9 items-center text-sm text-muted">Private client work</span>
+                  )}
                 </div>
               </div>
 
