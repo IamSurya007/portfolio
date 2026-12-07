@@ -4,6 +4,7 @@ import { AmbientBackground } from "@/components/ambient-background";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/ui/navbar";
+import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/google-tag-manager";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -50,6 +51,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${serif.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
+        <GoogleTagManagerNoScript />
+        <GoogleTagManager />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

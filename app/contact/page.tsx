@@ -6,19 +6,25 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AnimatedInView } from "@/components/animated-in-view";
+import { trackEvent } from "@/components/google-tag-manager";
+
+const CONTACT_EMAIL = "suryapillutla007@gmail.com";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
+    company: "",
   });
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
       const response = await fetch("/api/contact", {
@@ -31,11 +37,16 @@ export default function ContactPage() {
 
       if (response.ok) {
         setIsSuccess(true);
-        setFormData({ name: "", email: "", message: "" });
+        trackEvent("contact_form_submit");
+        setFormData({ name: "", email: "", message: "", company: "" });
         setTimeout(() => setIsSuccess(false), 5000);
+      } else {
+        const data = await response.json().catch(() => ({}));
+        setError(data.error ?? "Something went wrong.");
       }
-    } catch (error) {
-      console.error("Error submitting form:", error);
+    } catch (err) {
+      console.error("Error submitting form:", err);
+      setError("Network error.");
     } finally {
       setIsSubmitting(false);
     }
@@ -70,10 +81,11 @@ export default function ContactPage() {
                   <div>
                     <div className="font-semibold mb-1">Email</div>
                     <a
-                      href="mailto:suryapillutla007@gmail.com"
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      onClick={() => trackEvent("contact_email_click")}
                       className="text-muted hover:text-foreground transition-colors"
                     >
-                      suryapillutla007@gmail.com
+                      {CONTACT_EMAIL}
                     </a>
                   </div>
                 </div>
@@ -101,6 +113,17 @@ export default function ContactPage() {
           <Card>
             <CardContent className="pt-6">
               <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Honeypot field for bots; hidden from people and screen readers */}
+                <input
+                  type="text"
+                  name="company"
+                  value={formData.company}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div>
                   <label
                     htmlFor="name"
@@ -172,6 +195,18 @@ export default function ContactPage() {
                     </>
                   )}
                 </Button>
+                {error && (
+                  <p role="alert" className="text-sm text-muted">
+                    {error} You can also email me directly at{" "}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="text-primary underline underline-offset-4"
+                    >
+                      {CONTACT_EMAIL}
+                    </a>
+                    .
+                  </p>
+                )}
               </form>
             </CardContent>
           </Card>
