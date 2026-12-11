@@ -1,25 +1,20 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Spotlight } from "@/components/spotlight";
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
 }
 
-const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, hover = false, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          "rounded-2xl border border-border bg-surface/80 backdrop-blur-sm p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-all duration-300",
-          hover && "hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
+/** Surface panel. With `hover`, a gold light follows the pointer and the card lifts slightly. */
+function Card({ className, hover = false, ...props }: CardProps) {
+  const classes = cn(
+    "panel rounded-2xl p-6 transition-all duration-500",
+    hover && "hover:-translate-y-1",
+    className
+  );
+  return hover ? <Spotlight className={classes} {...props} /> : <div className={classes} {...props} />;
+}
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<
@@ -40,7 +35,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn("font-serif text-2xl font-medium leading-tight tracking-tight", className)}
+    className={cn("font-serif text-[1.7rem] leading-tight tracking-tight", className)}
     {...props}
   />
 ));

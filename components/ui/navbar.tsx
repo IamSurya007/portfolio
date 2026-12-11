@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun, Home, User, Briefcase, FolderGit2, Mail, ArrowUpRight } from "lucide-react";
+import { Moon, Sun, Home, User, Briefcase, FolderGit2, Mail, ArrowUpRight, Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { getResumeUrls } from "@/lib/resume";
+import { OPEN_PALETTE_EVENT } from "@/lib/site";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -16,6 +18,9 @@ const navItems = [
   { href: "/projects", label: "Projects", icon: FolderGit2 },
   { href: "/contact", label: "Contact", icon: Mail },
 ];
+
+const glass =
+  "border border-border bg-background/65 backdrop-blur-xl shadow-[0_1px_0_0_rgb(255_255_255/0.04)_inset,0_10px_30px_-12px_rgb(0_0_0/0.35)]";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -29,26 +34,57 @@ export function Navbar() {
 
   const isDark = resolvedTheme === "dark";
 
+  /** Switches theme with a circular reveal from the button where the browser supports it. */
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = isDark ? "light" : "dark";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced) {
+      setTheme(next);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const root = document.documentElement;
+    root.style.setProperty("--vt-x", `${rect.left + rect.width / 2}px`);
+    root.style.setProperty("--vt-y", `${rect.top + rect.height / 2}px`);
+    document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      // next-themes applies the class in an effect; set it now so the snapshot is right.
+      root.classList.remove("light", "dark");
+      root.classList.add(next);
+    });
+  };
+
   return (
     <>
       {/* Top bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 py-4 pointer-events-none">
+      <header className="pointer-events-none fixed left-0 right-0 top-0 z-50 px-4 py-4 sm:px-6 lg:px-8">
         <div className="container mx-auto flex items-center justify-between">
           <Link
             href="/"
             aria-label="Surya Pillutla, home"
-            className="pointer-events-auto group flex items-center gap-3 rounded-full border border-border bg-background/70 backdrop-blur-md p-1.5 sm:pr-4"
+            className={cn("group pointer-events-auto flex items-center gap-3 rounded-full p-1.5 sm:pr-4", glass)}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary font-serif text-sm font-semibold text-background">
+            <span className="bg-gold flex h-8 w-8 items-center justify-center rounded-full font-serif text-lg leading-none transition-transform duration-500 group-hover:rotate-[360deg]">
               S
             </span>
-            <span className="hidden font-serif text-[17px] font-medium tracking-tight sm:inline">Surya Pillutla</span>
+            <span className="hidden font-serif text-[20px] leading-none sm:inline">Surya Pillutla</span>
           </Link>
 
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-background/70 backdrop-blur-md p-1">
+          <div className={cn("pointer-events-auto flex items-center gap-1 rounded-full p-1", glass)}>
             <button
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:text-foreground hover:bg-foreground/5 transition-colors"
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+              className="flex h-8 items-center gap-2 rounded-full px-2.5 text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+              aria-label="Open command palette"
+            >
+              <Search className="h-4 w-4" />
+              <kbd className="hidden rounded border border-border px-1.5 font-mono text-[10px] leading-5 sm:inline">Ctrl K</kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
               aria-label="Toggle theme"
             >
               {mounted && (
@@ -70,7 +106,7 @@ export function Navbar() {
               href={downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-8 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+              className="sheen flex h-8 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
             >
               Resume
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -80,8 +116,14 @@ export function Navbar() {
       </header>
 
       {/* Bottom dock */}
-      <div className="fixed bottom-6 left-0 right-0 z-50 px-4 pointer-events-none flex justify-center">
-        <nav className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-background/75 p-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.25)] backdrop-blur-xl">
+      <div className="pointer-events-none fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4">
+        <motion.nav
+          aria-label="Primary"
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className={cn("pointer-events-auto flex items-center gap-1 rounded-full p-1.5", glass)}
+        >
           {navItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== "/" && pathname?.startsWith(item.href));
             const Icon = item.icon;
@@ -91,6 +133,8 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 sm:px-4",
                   isActive ? "text-foreground" : "text-muted hover:text-foreground"
@@ -99,16 +143,18 @@ export function Navbar() {
                 {isActive && (
                   <motion.div
                     layoutId="dock-active"
-                    className="absolute inset-0 rounded-full border border-border bg-surface-2"
+                    className="absolute inset-0 rounded-full border border-border-strong bg-surface-2"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
+                  >
+                    <span className="bg-gold absolute -bottom-px left-1/2 h-px w-6 -translate-x-1/2" />
+                  </motion.div>
                 )}
                 <Icon className={cn("relative z-10 h-4 w-4", isActive && "text-primary")} />
                 <span className="relative z-10 hidden sm:block">{item.label}</span>
               </Link>
             );
           })}
-        </nav>
+        </motion.nav>
       </div>
     </>
   );

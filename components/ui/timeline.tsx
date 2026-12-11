@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { ChevronDown, MapPin } from "lucide-react";
 import { AnimatedInView } from "@/components/animated-in-view";
 import { cn } from "@/lib/utils";
+import { Spotlight } from "@/components/spotlight";
 
 export interface TimelineItemData {
   id: string | number;
@@ -32,9 +33,17 @@ export interface TimelineProps {
  */
 export function Timeline({ items, previewCount = 3 }: TimelineProps) {
   const [expanded, setExpanded] = useState<Record<string | number, boolean>>({});
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 65%", "end 65%"] });
+  const railProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
+      {/* Rail: a faint track with a gold line that fills as you read down */}
+      <div aria-hidden className="absolute bottom-0 left-[10px] top-2 w-px -translate-x-1/2 bg-border md:left-[202px]">
+        <motion.div style={{ scaleY: railProgress }} className="bg-gold h-full w-full origin-top" />
+      </div>
+
       {items.map((item, index) => {
         const details = item.details ?? [];
         const isOpen = !!expanded[item.id];
@@ -54,19 +63,18 @@ export function Timeline({ items, previewCount = 3 }: TimelineProps) {
               <div className="relative flex justify-center">
                 <span
                   className={cn(
-                    "relative z-10 mt-1.5 h-3 w-3 rounded-full border-2",
-                    item.current ? "border-primary bg-primary" : "border-foreground/30 bg-background"
+                    "relative z-10 mt-2 h-3 w-3 rounded-full border-2 ring-4 ring-background",
+                    item.current ? "border-primary bg-primary" : "border-border-strong bg-background"
                   )}
                 >
                   {item.current && <span className="soft-ping absolute inset-0 rounded-full bg-primary" />}
                 </span>
-                {!isLast && <span className="absolute top-5 bottom-0 w-px bg-border" />}
               </div>
 
               {/* Content */}
               <div className={cn("pb-14", isLast && "pb-0")}>
                 <div className="eyebrow mb-2 md:hidden">{item.date}</div>
-                <h3 className="font-serif text-2xl font-medium tracking-tight">{item.title}</h3>
+                <h3 className="font-serif text-3xl leading-tight">{item.title}</h3>
 
                 {(item.subtitle || item.location) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
@@ -89,7 +97,7 @@ export function Timeline({ items, previewCount = 3 }: TimelineProps) {
                     {item.highlights.map((badge) => (
                       <span
                         key={badge}
-                        className="rounded-full border border-border bg-surface/70 px-3 py-1 text-xs font-medium text-foreground/80"
+                        className="rounded-full border border-primary/25 bg-primary-soft px-3 py-1 text-xs font-medium text-primary"
                       >
                         {badge}
                       </span>
@@ -98,7 +106,7 @@ export function Timeline({ items, previewCount = 3 }: TimelineProps) {
                 )}
 
                 {details.length > 0 && (
-                  <div className="mt-5 rounded-2xl border border-border bg-surface/70 p-5 backdrop-blur-sm md:p-6">
+                  <Spotlight className="panel mt-5 rounded-2xl p-5 md:p-6">
                     <ul className="space-y-3">
                       <AnimatePresence initial={false}>
                         {visible.map((detail, i) => (
@@ -127,7 +135,7 @@ export function Timeline({ items, previewCount = 3 }: TimelineProps) {
                         <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
                       </button>
                     )}
-                  </div>
+                  </Spotlight>
                 )}
               </div>
             </div>

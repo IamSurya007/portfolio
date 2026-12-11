@@ -1,28 +1,24 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Home } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
-      <div className="max-w-2xl mx-auto text-center">
-        <h1 className="font-serif text-9xl font-medium mb-4 text-primary">
-          404
-        </h1>
-        <h2 className="text-4xl font-bold mb-4">Page Not Found</h2>
-        <p className="text-lg text-foreground/70 mb-8">
+    <div className="container mx-auto flex min-h-[70vh] items-center justify-center px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl text-center">
+        <p className="eyebrow mb-6">Error 404</p>
+        <h1 className="text-gold font-serif text-[9rem] leading-[0.85] tracking-[-0.03em] md:text-[14rem]">404</h1>
+        <h2 className="mt-6 font-serif text-4xl md:text-5xl">This page took a wrong turn.</h2>
+        <p className="mx-auto mt-4 max-w-md text-lg text-muted">
           The page you&apos;re looking for doesn&apos;t exist or has been moved.
         </p>
-        <Button asChild size="lg">
+        <Button asChild variant="gold" size="lg" className="mt-10">
           <Link href="/">
-            <Home className="mr-2 h-4 w-4" />
-            Go Back Home
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back home
           </Link>
         </Button>
       </div>
     </div>
   );
 }
-
-
-

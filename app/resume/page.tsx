@@ -17,20 +17,21 @@ export default function ResumePage() {
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <SectionHeader
-        title="Resume"
-        subtitle="View or download my full resume"
+        eyebrow="Resume"
+        title="The full record"
+        subtitle="View or download my full resume."
       />
 
       <div className="max-w-5xl mx-auto">
         <AnimatedInView className="mb-6 flex justify-center">
-          <Button onClick={handleDownload} size="lg" className="rounded-full px-8">
+          <Button onClick={handleDownload} variant="gold" size="lg" className="px-8">
             <Download className="mr-2 h-4 w-4" />
-            View/Download Resume
+            View / download resume
           </Button>
         </AnimatedInView>
 
         <AnimatedInView delay={0.1}>
-          <Card className="overflow-hidden border-foreground/10 bg-background/50 backdrop-blur-sm">
+          <Card className="overflow-hidden rounded-3xl p-2">
             <CardContent className="p-0 sm:p-2">
               <div className="w-full aspect-[1/1.4] sm:aspect-auto sm:h-[80vh] bg-foreground/5 rounded-lg overflow-hidden flex items-center justify-center relative group">
                 <iframe 

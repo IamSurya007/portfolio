@@ -9,30 +9,40 @@ interface SectionHeaderProps {
   /** Small mono label above the title, e.g. "02 — Experience". */
   eyebrow?: string;
   align?: "center" | "left";
+  /** "page" is the large opening header of a route; "section" sits inside a page. */
+  size?: "page" | "section";
   className?: string;
 }
 
-export function SectionHeader({ title, subtitle, eyebrow, align = "center", className }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, eyebrow, align = "center", size = "page", className }: SectionHeaderProps) {
   const centered = align === "center";
+  const Heading = size === "page" ? "h1" : "h2";
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={cn("mb-14", centered ? "text-center" : "text-left", className)}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className={cn(size === "page" ? "mb-16 pt-6 md:pt-10" : "mb-12", centered ? "text-center" : "text-left", className)}
     >
       {eyebrow && (
-        <div className={cn("eyebrow mb-4 flex items-center gap-3", centered && "justify-center")}>
-          <span className="h-px w-6 bg-primary/60" />
+        <div className={cn("eyebrow mb-5 flex items-center gap-3", centered && "justify-center")}>
+          <span className="bg-gold h-px w-8" />
           {eyebrow}
+          {centered && <span className="bg-gold h-px w-8" />}
         </div>
       )}
-      <h2 className="font-serif text-4xl md:text-[3.25rem] font-medium leading-[1.1] tracking-tight text-foreground">
+      <Heading
+        className={cn(
+          "font-serif leading-[1.02] tracking-[-0.02em] text-foreground",
+          size === "page" ? "text-5xl sm:text-6xl md:text-7xl" : "text-4xl md:text-5xl"
+        )}
+      >
         {title}
-      </h2>
+      </Heading>
       {subtitle && (
-        <p className={cn("mt-4 text-lg leading-relaxed text-muted max-w-2xl", centered && "mx-auto")}>
+        <p className={cn("mt-5 max-w-2xl text-lg leading-relaxed text-muted", centered && "mx-auto")}>
           {subtitle}
         </p>
       )}

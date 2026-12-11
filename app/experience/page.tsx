@@ -13,7 +13,7 @@ export default function ExperiencePage() {
         subtitle="Two-plus years shipping mobile, web and cloud systems, from startup product teams to a live brain-signal tournament platform."
       />
 
-      <div className="max-w-5xl mx-auto mb-24">
+      <div className="mx-auto max-w-5xl">
         <Timeline items={experiences.map((exp, index) => ({
           id: index,
           date: exp.duration,

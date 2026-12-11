@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /** Brand mark: dark serif "S" on the site's gold accent (matches the navbar badge). */
-export const BRAND_GOLD = "#f2c230";
+export const BRAND_GOLD = "#e6c063";
 export const BRAND_INK = "#060607";
 
 /**

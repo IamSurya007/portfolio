@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google";
+import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { AmbientBackground } from "@/components/ambient-background";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/ui/navbar";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/google-tag-manager";
+import { SmoothScroll } from "@/components/smooth-scroll";
+import { ScrollProgress } from "@/components/scroll-progress";
+import { CommandPalette } from "@/components/command-palette";
+import { Footer } from "@/components/footer";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 });
 
-const serif = Source_Serif_4({
+const serif = Instrument_Serif({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["400", "500", "600"],
+  weight: "400",
   style: ["normal", "italic"],
 });
 
@@ -59,9 +63,13 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <SmoothScroll />
           <AmbientBackground />
+          <ScrollProgress />
           <Navbar />
-          <main className="min-h-screen pb-28 pt-20">{children}</main>
+          <main className="min-h-screen pt-20">{children}</main>
+          <Footer />
+          <CommandPalette />
         </ThemeProvider>
       </body>
     </html>
