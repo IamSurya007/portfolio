@@ -26,6 +26,14 @@ export function Navbar() {
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
+  // The tab the user just clicked. The pill moves to it at once instead of waiting
+  // for the next page to load, then pathname takes over once navigation lands.
+  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  const [settledPath, setSettledPath] = React.useState(pathname);
+  if (settledPath !== pathname) {
+    setSettledPath(pathname);
+    setPendingHref(null);
+  }
   const { downloadUrl } = getResumeUrls();
 
   React.useEffect(() => {
@@ -33,6 +41,28 @@ export function Navbar() {
   }, []);
 
   const isDark = resolvedTheme === "dark";
+
+  const current = pendingHref ?? pathname;
+  const activeHref =
+    navItems.find((item) => current === item.href || (item.href !== "/" && current?.startsWith(item.href)))?.href ?? null;
+
+  // The active pill is placed from the tab's offset inside the dock. Offsets don't change
+  // with page scroll, so the slide can't be thrown off by the scroll reset on navigation.
+  const navRef = React.useRef<HTMLElement>(null);
+  const tabRefs = React.useRef(new Map<string, HTMLAnchorElement>());
+  const [pill, setPill] = React.useState<{ x: number; width: number } | null>(null);
+
+  React.useLayoutEffect(() => {
+    const measure = () => {
+      const tab = activeHref ? tabRefs.current.get(activeHref) : undefined;
+      setPill(tab ? { x: tab.offsetLeft, width: tab.offsetWidth } : null);
+    };
+    measure();
+    // Re-measure when tab widths change: labels appear at the sm breakpoint, fonts load.
+    const observer = new ResizeObserver(measure);
+    if (navRef.current) observer.observe(navRef.current);
+    return () => observer.disconnect();
+  }, [activeHref]);
 
   /** Switches theme with a circular reveal from the button where the browser supports it. */
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -122,17 +152,39 @@ export function Navbar() {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className={cn("pointer-events-auto flex items-center gap-1 rounded-full p-1.5", glass)}
+          ref={navRef}
+          className={cn("pointer-events-auto relative flex items-center gap-1 rounded-full p-1.5", glass)}
         >
+          {pill && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-y-1.5 left-0 rounded-full border border-border-strong bg-surface-2"
+              // Placed instantly when it first appears; slides on every later change.
+              initial={false}
+              animate={{ x: pill.x, width: pill.width }}
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+            >
+              <span className="bg-gold absolute -bottom-px left-1/2 h-px w-6 -translate-x-1/2" />
+            </motion.span>
+          )}
           {navItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== "/" && pathname?.startsWith(item.href));
+            const isActive = item.href === activeHref;
             const Icon = item.icon;
 
             return (
               <Link
                 key={item.href}
+                ref={(node) => {
+                  if (node) tabRefs.current.set(item.href, node);
+                  else tabRefs.current.delete(item.href);
+                }}
                 href={item.href}
                 prefetch={true}
+                onClick={(e) => {
+                  // Leave new-tab and modified clicks to the browser.
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  if (item.href !== pathname) setPendingHref(item.href);
+                }}
                 aria-label={item.label}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
@@ -140,15 +192,6 @@ export function Navbar() {
                   isActive ? "text-foreground" : "text-muted hover:text-foreground"
                 )}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="dock-active"
-                    className="absolute inset-0 rounded-full border border-border-strong bg-surface-2"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  >
-                    <span className="bg-gold absolute -bottom-px left-1/2 h-px w-6 -translate-x-1/2" />
-                  </motion.div>
-                )}
                 <Icon className={cn("relative z-10 h-4 w-4", isActive && "text-primary")} />
                 <span className="relative z-10 hidden sm:block">{item.label}</span>
               </Link>
