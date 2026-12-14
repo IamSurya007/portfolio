@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Mail, MapPin, CheckCircle, Phone, Copy, Check, Github, Linkedin, Gitlab, ArrowUpRight } from "lucide-react";
+import { Send, Mail, MapPin, CheckCircle, Phone, Copy, Check, Github, Linkedin, Gitlab, Twitter, Instagram, ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ const socials = [
   { label: "GitHub", href: SOCIALS.github, icon: Github },
   { label: "LinkedIn", href: SOCIALS.linkedin, icon: Linkedin },
   { label: "GitLab", href: SOCIALS.gitlab, icon: Gitlab },
+  { label: "X (Twitter)", href: SOCIALS.twitter, icon: Twitter },
+  { label: "Instagram", href: SOCIALS.instagram, icon: Instagram },
 ];
 
 const fieldClass =

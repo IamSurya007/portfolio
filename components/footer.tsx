@@ -34,6 +34,8 @@ export function Footer() {
     { href: SOCIALS.github, label: "GitHub" },
     { href: SOCIALS.linkedin, label: "LinkedIn" },
     { href: SOCIALS.gitlab, label: "GitLab" },
+    { href: SOCIALS.twitter, label: "X (Twitter)" },
+    { href: SOCIALS.instagram, label: "Instagram" },
     { href: downloadUrl, label: "Resume" },
   ];
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Cloud, Github, Gitlab, Linkedin, Mail, MonitorSmartphone, Smartphone, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Cloud, Github, Gitlab, Instagram, Linkedin, Mail, Twitter, MonitorSmartphone, Smartphone, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ const socialLinks = [
   { icon: Github, href: SOCIALS.github, label: "GitHub" },
   { icon: Gitlab, href: SOCIALS.gitlab, label: "GitLab" },
   { icon: Linkedin, href: SOCIALS.linkedin, label: "LinkedIn" },
+  { icon: Twitter, href: SOCIALS.twitter, label: "X (Twitter)" },
+  { icon: Instagram, href: SOCIALS.instagram, label: "Instagram" },
   { icon: Mail, href: `mailto:${CONTACT_EMAIL}`, label: "Email" },
 ];
 

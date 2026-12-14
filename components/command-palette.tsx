@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight, Briefcase, Check, Copy, CornerDownLeft, FileText, FolderGit2,
-  Github, Home, Linkedin, Mail, Search, SunMoon, User,
+  Github, Home, Instagram, Linkedin, Mail, Search, SunMoon, Twitter, User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getResumeUrls } from "@/lib/resume";
@@ -81,6 +81,8 @@ export function CommandPalette() {
       { id: "resume-open", label: "Open resume PDF", group: "Actions", icon: FileText, keywords: "cv download", external: true, run: visit(getResumeUrls().downloadUrl) },
       { id: "github", label: "GitHub", group: "Elsewhere", icon: Github, keywords: "code source", external: true, run: visit(SOCIALS.github) },
       { id: "linkedin", label: "LinkedIn", group: "Elsewhere", icon: Linkedin, external: true, run: visit(SOCIALS.linkedin) },
+      { id: "twitter", label: "X (Twitter)", group: "Elsewhere", icon: Twitter, keywords: "x tweet social", external: true, run: visit(SOCIALS.twitter) },
+      { id: "instagram", label: "Instagram", group: "Elsewhere", icon: Instagram, keywords: "insta social photos", external: true, run: visit(SOCIALS.instagram) },
     ];
   }, [router, close, copied, resolvedTheme, setTheme]);
 
