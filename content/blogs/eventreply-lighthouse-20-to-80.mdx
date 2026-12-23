@@ -1,0 +1,112 @@
+---
+title: "Taking EventReply from a Lighthouse score of 20 to 80"
+description: "One page was carrying the whole Angular app with it. Here is what I moved, what I deleted, and the attempts I had to undo."
+date: 2026-12-23
+tags: ["Performance", "Angular", "Core Web Vitals"]
+draft: true
+---
+
+EventReply is an event invitation and guest management platform built with Angular and Ionic. When I started working on its speed, it scored around 20 on Lighthouse. By the end it scored 80, and pages loaded about 2.5 times faster.
+
+**[TODO: which page did you test, on the mobile or desktop setting, and in which month? Add the before and after screenshots if you have them.]**
+
+Most of the work happened in one week in August 2025, right after a long redesign of the dashboard and event pages. No single fix explains the result. The app was loading things before anyone needed them, and I kept finding more of them.
+
+## The page that mattered most
+
+Most people don't meet EventReply through the home page. Someone sends them an invitation, they tap the link, and they land on the event details page.
+
+**[TODO: is this how you decided where to start? If you had analytics or complaints pointing here, say so.]**
+
+That page should have been light: a title, a date, a place, a description and a button. But it belonged to the same Angular module as every other event page, so opening an invitation also pulled in code for dashboards, promo codes, ticket sales and guest lists.
+
+## Loading Google Maps only when someone needs it
+
+The first problem was visible in `index.html`. The Google Maps script sat in the `<head>` with no `async` or `defer`, so every visitor's browser stopped to download and run it before showing anything.
+
+Maps was there for address autocomplete, which you only use when typing an address into a form. A guest opening an invitation never touches it.
+
+I removed the script tag and moved the loading into a small service:
+
+```ts title="google-maps-loader.service.ts"
+@Injectable({ providedIn: "root" })
+export class GoogleMapsLoaderService {
+  private loader = new Loader({ apiKey: environment.mapsKey, libraries: ["places"] });
+  private loading: Promise<typeof google> | null = null;
+
+  load() {
+    this.loading ??= this.loader.load();
+    return this.loading;
+  }
+}
+```
+
+The address field now calls `load()` when it appears. Keeping the promise means two address fields on one screen still share a single load.
+
+## Giving the event page its own bundle
+
+Next I took the event details page out of the big events module and gave it its own lazy-loaded route:
+
+```ts title="signedin.routes.ts" {2-5}
+{
+  path: "events/:eventId/details",
+  loadChildren: () =>
+    import("./event-details/event-details.module")
+      .then((m) => m.EventDetailsModule),
+},
+```
+
+The route was the easy part. A lazy route only helps if the page's own imports are small, and ours still imported the shared events module, which imported nearly everything else. So I spent the next few days following imports: moving pipes into a smaller module, turning components into standalone ones that list exactly what they use, and removing modules the page no longer needed.
+
+I also deleted some leftover routes marked `temp`. They pointed straight at dashboard pages, so those pages were being bundled in for every signed-in user.
+
+## Not shipping an editor to people who only read
+
+Event descriptions are written in Quill, a rich text editor. The details page was using Quill's viewer to display them, which meant loading editor code to show a few paragraphs. The event data included an HTML version of the description, so I showed that instead:
+
+```html
+<div class="ql-editor" [innerHTML]="event.descriptionHtml"></div>
+```
+
+Angular sanitises `innerHTML` by default, which matters here because event hosts write this content.
+
+## Smaller imports
+
+Several files imported from the top of `lodash` to use one function. I changed them to import only that function, and removed the imports nothing used:
+
+```ts
+// Before
+import { truncate } from "lodash";
+
+// After
+import truncate from "lodash/truncate";
+```
+
+This is a small win on its own, and it only pays off once no file in the bundle imports the full library.
+
+## What didn't work
+
+My first attempt at the separate event route ended up commented out in the same commit. The page still depended on too much of the shared module, so I had to untangle that first.
+
+I also tried a custom webpack config to strip unused debugging and tracing code out of Sentry, our error monitoring tool. I added it one day and took it out of the build the next.
+
+**[TODO: what went wrong with the webpack config? Build errors, or no real saving? One sentence is enough.]**
+
+## The result
+
+| | Before | After |
+| --- | --- | --- |
+| Lighthouse performance | about 20 | 80 |
+| Page load | baseline | about 2.5× faster |
+
+**[TODO: add LCP, total blocking time or bundle size if you still have them. Even one real measurement makes this table much stronger.]**
+
+The approach also spread. Later that month a teammate converted the rest of the events and user profile components to standalone, and nearly every event page now loads its own code.
+
+## What I'd do differently
+
+**[TODO: these two are suggestions based on the code history. Keep them only if you agree.]**
+
+I'd measure after every change. I made several improvements close together, so I can tell you the total but not how much each one gave.
+
+I'd also add a check to the build that fails when the main bundle grows past a limit we actually care about. Nobody chose to make the event page heavy. It happened one import at a time, and it can happen again the same way.
