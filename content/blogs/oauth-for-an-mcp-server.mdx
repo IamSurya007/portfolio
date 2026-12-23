@@ -1,0 +1,205 @@
+---
+title: "Building OAuth for a remote MCP server"
+description: "I wanted people to paste one URL into Claude and sign in. Cognito could handle the login but not the rest, so I wrote a small authorization server to sit in front of it."
+date: 2026-12-23
+tags: ["MCP", "OAuth 2.1", "Python", "AWS"]
+draft: true
+---
+
+I recently built a remote MCP server for a product I work on. It lets people ask an AI app questions about their own data, and the server answers with a few read-only tools.
+
+The first version used personal access tokens. You generate a token, paste it into a config file, and it works. That's fine for developers, but most people will never edit a config file. I wanted them to paste a URL, sign in with the account they already have, and click Allow.
+
+That needs OAuth. This post covers how I built it, including the parts that broke.
+
+## Why Cognito wasn't enough
+
+Our users already sign in through Amazon Cognito, so my first plan was to point the AI app straight at it. Three things got in the way.
+
+An AI app like Claude has never heard of your server until someone pastes the URL. It has no client ID, so it needs a way to introduce itself. There are two common ways: Dynamic Client Registration (DCR), where the app registers through an API call, and Client ID Metadata Documents (CIMD), where the client ID is a URL that describes the app. When I checked in December 2026, Cognito offered neither. It also didn't support the `offline_access` scope that these apps use to ask for refresh tokens.
+
+Cognito is still good at the login itself: passwords, Google, Apple and account recovery. So I split the job:
+
+- **Cognito** answers "who is this person?"
+- **My server** answers "which app may act for them, and for how long?"
+
+My server is an OAuth server to the AI app and an OAuth client to Cognito. Once that clicked, the rest was mostly careful bookkeeping.
+
+## The whole flow
+
+```text
+AI app                         My server                       Cognito
+  | POST /mcp ------------------> 401 + metadata URL
+  | GET protected-resource -----> "this server handles sign-in"
+  | GET authorization-server ---> endpoints, PKCE, scopes
+  | POST /oauth/register -------> client_id
+  |
+  | browser: /oauth/authorize --> save request, set cookie ---> login page
+  |                               /oauth/callback <------------ code
+  |                               consent page
+  | <---- redirect with code ---- Allow
+  |
+  | POST /oauth/token ----------> access token + refresh token
+  | POST /mcp with token -------> tools
+```
+
+## Step 1: a useful 401
+
+Everything starts with a refusal. The app calls the server without a token, and the response tells it where to look next:
+
+```http
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource/mcp"
+```
+
+That URL returns a short document naming the authorization server, which in my case is the same host. The app then reads the second document, which lists what the server can do:
+
+```json title="/.well-known/oauth-authorization-server"
+{
+  "issuer": "https://mcp.example.com",
+  "authorization_endpoint": "https://mcp.example.com/oauth/authorize",
+  "token_endpoint": "https://mcp.example.com/oauth/token",
+  "registration_endpoint": "https://mcp.example.com/oauth/register",
+  "code_challenge_methods_supported": ["S256"],
+  "token_endpoint_auth_methods_supported": ["none"],
+  "scopes_supported": ["data.read", "offline_access"]
+}
+```
+
+Clients compare these URLs character by character, so I build them from one setting and never from the incoming request.
+
+## Step 2: letting unknown apps register
+
+`/oauth/register` accepts an app's name and redirect URIs and returns a client ID. Every client is public, meaning it gets no secret, because a secret handed to anyone who asks protects nothing. PKCE does that work instead.
+
+Since anyone can register, the rules on redirect URIs matter:
+
+- They must use `https`, except for `http` on localhost, which desktop tools need.
+- They must match exactly. The one exception is the port on localhost, because desktop apps pick a free port each time.
+- If the client or redirect URI is wrong, the user sees an error page. The server never redirects to an address it hasn't checked.
+
+## Step 3: starting the sign-in
+
+When the browser arrives at `/oauth/authorize`, the server validates the request, saves it for 15 minutes and sends the user to Cognito:
+
+```python title="authorize"
+pending_id = secrets.token_urlsafe(24)
+nonce = secrets.token_urlsafe(24)
+upstream_verifier = secrets.token_urlsafe(48)
+
+store.put(f"pending#{pending_id}", {
+    "client_id": client["client_id"],
+    "redirect_uri": redirect_uri,
+    "state": state,
+    "code_challenge": code_challenge,       # the AI app's PKCE
+    "upstream_verifier": upstream_verifier, # our own PKCE with Cognito
+    "browser": sha256(nonce),
+}, ttl_s=900)
+
+response = RedirectResponse(cognito_login_url(pending_id, s256(upstream_verifier)))
+response.set_cookie(cookie_name(pending_id), nonce, max_age=900, path="/oauth",
+                    secure=True, httponly=True, samesite="lax")
+```
+
+There are two separate PKCE exchanges here, one on each side of my server.
+
+The cookie ties the sign-in to one browser. Without it, an attacker could start a sign-in, send the half-finished link to someone else, and have the victim complete it. The callback and the consent step both refuse to continue unless the cookie matches.
+
+## Step 4: asking for consent
+
+After login, Cognito returns a code. My server exchanges it, verifies the token and now knows who the user is. It doesn't hand anything to the AI app yet. First it shows a page that says:
+
+- which app is asking
+- which account is signed in
+- what the app will be able to read
+- which site they'll be sent back to
+
+App names come from the app itself, so anyone could register as "Claude". The page says plainly that the name isn't verified and shows the real destination host next to it.
+
+If the user clicks Allow, the server creates a code that lasts five minutes and works once.
+
+## Step 5: codes that really are single-use
+
+"Works once" is easy to get wrong. If you read the code, check it and then delete it, two requests arriving together can both pass the check. Reading and deleting have to be one step. In DynamoDB, a conditional delete does it:
+
+```python title="store.py"
+def take(self, key):
+    """Get and delete in one step. Only one caller can win."""
+    try:
+        result = self.table.delete_item(
+            Key={"k": key},
+            ConditionExpression="attribute_exists(k)",
+            ReturnValues="ALL_OLD",
+        )
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return None
+        raise
+    return self._unless_expired(result["Attributes"])
+```
+
+The expiry check stays in the code because DynamoDB's TTL removes old items eventually, not on time.
+
+The token endpoint takes the code first, then checks the client, the redirect URI and the PKCE verifier. A failed attempt still uses the code up, so nobody gets a second guess.
+
+## Step 6: tokens you can take back
+
+I chose random tokens over JWTs. Each request costs a database lookup, but ending a connection works immediately, with no waiting for a token to expire.
+
+- **Access tokens** last one hour.
+- **Refresh tokens** work once. Each use returns a new pair.
+- **A connection** is the record behind both. It holds the app, the scopes and when the user agreed. It lasts 90 days, and ending it stops all its tokens.
+
+Only SHA-256 hashes are stored. A fast hash is fine here because the tokens are 256 random bits. Slow hashes like bcrypt exist to protect passwords, which people choose and attackers can guess.
+
+If a used refresh token shows up again, two parties are holding it, and the server can't tell which one is the thief. So it ends the whole connection:
+
+```python title="refresh"
+if not store.revoke_if_active(refresh_record):
+    end_connection(connection)
+    raise TokenError("invalid_grant", "refresh token already used")
+
+return issue_pair(connection)
+```
+
+The user has to sign in again, which is a small price.
+
+## Step 7: the token decides whose data it is
+
+None of the tools accept a user ID. The server takes the user from the verified token, and if a tool call includes a user ID anyway, it gets refused.
+
+This matters more with MCP than with a normal API, because a language model writes the arguments. A confused or manipulated model can ask for anything. It just can't ask as someone else.
+
+The server also checks that each token was issued for this exact resource, and it refuses tokens that Cognito issued to our own app. A login for one thing shouldn't open another.
+
+## What broke
+
+**The Allow button did nothing.** The first real attempt from Claude got stuck on the consent page with no visible error. The page's Content Security Policy had `form-action 'self'`, and Chrome applies that rule to the redirect after a form is submitted, too. It was blocking the trip back to the app. The fix was to allow the app's callback origin and the login page's origin for that one page:
+
+```python
+f"form-action 'self' {callback_origin} {login_origin}; frame-ancestors 'none'"
+```
+
+My tests used an HTTP client, and HTTP clients don't enforce CSP. Only a browser could have caught it.
+
+**Two sign-ins in one browser broke each other.** Both used the same cookie name, so the second overwrote the first. Now each sign-in has its own cookie.
+
+**"Use a different account" kept choosing the same account.** Cognito remembers the last login with its own cookie, so sending people back just signed them in again. The server now logs them out of Cognito first, then restarts the sign-in.
+
+**Some clients never saw the 401.** If a server replies without reading the request body, some network stacks, Windows included, reset the connection. The app sees "connection reset" and never learns where to sign in. The server now reads and discards a small amount of the body before refusing.
+
+**Metadata documents weren't reliable.** I support CIMD, but it's switched off by default. Claude's document sits behind bot protection that sometimes challenged my server's request. Registration doesn't need that fetch, so it became the default. If you do fetch these URLs, treat them as hostile input: allow only public `https` addresses, set a short timeout and cap the size. Otherwise you've built a way for strangers to make your server call internal addresses.
+
+## How I tested it
+
+Most of the tests run the full flow over HTTP against a fake Cognito, and many of them check refusals: a reused code, the wrong client, a different browser, an expired sign-in, a replayed refresh token.
+
+The most useful one runs the official MCP SDK's own OAuth client against the server from start to finish. I didn't write that client, so it doesn't share my assumptions.
+
+And then, as the Allow button taught me, try it in a real browser with a real app.
+
+## Should you build your own?
+
+If your identity provider already supports client registration and refresh tokens for MCP clients, use it. Security code you don't own is code you don't have to maintain.
+
+If it does the login well and only lacks the parts AI apps need, a thin layer in front is a reasonable answer. Mine is about 650 lines of Python, plus the token code. Keep passwords out of it, keep it small, and spend most of your tests on the requests it should refuse.
