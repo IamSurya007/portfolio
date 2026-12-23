@@ -1,65 +1,26 @@
 import { MetadataRoute } from "next";
+import { getPosts } from "@/lib/posts";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://suryapillutla.com"; // Update with your actual domain
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" = "monthly") => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: new Date(),
+    changeFrequency,
+    priority,
+  });
+  const posts = getPosts();
 
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/skills`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/experience`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/blogs`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/testimonials`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/resume`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+    page("", 1),
+    page("/about", 0.8),
+    page("/experience", 0.8),
+    page("/projects", 0.9, "weekly"),
+    // The blog is listed once it has something to read.
+    ...(posts.length > 0 ? [page("/blogs", 0.8, "weekly")] : []),
+    ...posts.map((post) => ({ url: `${SITE_URL}/blogs/${post.slug}`, lastModified: post.date, priority: 0.7 })),
+    page("/testimonials", 0.7),
+    page("/contact", 0.7),
+    page("/resume", 0.7),
   ];
 }
-
-
-

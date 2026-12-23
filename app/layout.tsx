@@ -9,6 +9,8 @@ import { SmoothScroll } from "@/components/smooth-scroll";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { CommandPalette } from "@/components/command-palette";
 import { Footer } from "@/components/footer";
+import { getPosts } from "@/lib/posts";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,6 +31,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Surya Pillutla — Full-Stack Engineer",
   description: "Full-stack engineer building reliable mobile, web and cloud systems with Flutter, React/Angular, Node.js and AWS.",
   keywords: ["Full Stack Developer", "Mobile Developer", "Flutter", "Angular", "Next.js", "TypeScript", "React", "Web Development", "AWS", "Node.js"],
@@ -52,6 +55,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Links to the blog appear by themselves once the first post is published.
+  const showBlog = getPosts().length > 0;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${serif.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
@@ -68,8 +74,8 @@ export default function RootLayout({
           <ScrollProgress />
           <Navbar />
           <main className="min-h-screen pt-20">{children}</main>
-          <Footer />
-          <CommandPalette />
+          <Footer showBlog={showBlog} />
+          <CommandPalette showBlog={showBlog} />
         </ThemeProvider>
       </body>
     </html>

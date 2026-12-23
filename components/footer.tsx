@@ -10,6 +10,7 @@ const pages = [
   { href: "/about", label: "About" },
   { href: "/experience", label: "Experience" },
   { href: "/projects", label: "Projects" },
+  { href: "/blogs", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -26,7 +27,7 @@ function useChennaiTime() {
   return useSyncExternalStore(subscribeToClock, formatChennaiTime, () => null);
 }
 
-export function Footer() {
+export function Footer({ showBlog }: { showBlog: boolean }) {
   const time = useChennaiTime();
   const { downloadUrl } = getResumeUrls();
 
@@ -61,7 +62,7 @@ export function Footer() {
           <nav aria-label="Footer">
             <p className="eyebrow mb-4">Pages</p>
             <ul className="space-y-2.5 text-sm">
-              {pages.map((p) => (
+              {pages.filter((p) => showBlog || p.href !== "/blogs").map((p) => (
                 <li key={p.href}>
                   <Link href={p.href} className="text-foreground/80 transition-colors hover:text-primary">
                     {p.label}

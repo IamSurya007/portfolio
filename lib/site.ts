@@ -10,3 +10,10 @@ export const SOCIALS = {
 } as const;
 
 export const OPEN_PALETTE_EVENT = "open-command-palette";
+
+/** Public address of the site, used for canonical links, the sitemap, RSS and share previews. */
+export const SITE_URL = "https://iamsurya007.vercel.app";
+
+/** Formats a YYYY-MM-DD date the same way on the server and in the browser. */
+export const formatDate = (date: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(date));

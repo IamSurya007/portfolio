@@ -1,0 +1,57 @@
+---
+title: "How to write a post here"
+description: "A private draft that shows every bit of formatting you can use. Copy this file to start a new post."
+date: 2026-12-23
+tags: ["Guide"]
+draft: true
+---
+
+You can only see this page while running the site on your computer, because `draft: true` is set at the top of the file. Your published site never includes drafts.
+
+## Start a new post
+
+1. Copy this file inside `content/blogs`. The file name becomes the address, so `ble-reliability.mdx` turns into `/blogs/ble-reliability`.
+2. Change the title, description, date and tags at the top.
+3. Write below the second `---` line.
+4. When it's ready, delete the `draft: true` line and push to GitHub.
+
+## A shape that works for engineering posts
+
+- **The problem:** what was going wrong, and who noticed
+- **What you tried:** including the parts that didn't work
+- **What fixed it:** with the code or diagram that matters
+- **The result:** a number, if you have one
+- **Next time:** what you would do differently
+
+## Formatting
+
+Text can be **bold**, *italic*, ~~crossed out~~ or `inline code`. Links look like [this one](https://nextjs.org).
+
+> Use a quote to make one important sentence stand out.
+
+### Code
+
+Name the language after the three backticks to get colours. You can add a file name and highlight lines too.
+
+```ts title="retry.ts" {3-4}
+export async function retry<T>(run: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try { return await run(); }
+    catch (error) { if (i === attempts) throw error; }
+    await new Promise((done) => setTimeout(done, 2 ** i * 100));
+  }
+}
+```
+
+### Tables
+
+| Setting | Before | After |
+| --- | --- | --- |
+| Memory | 1024 MB | 256 MB |
+| Architecture | x86 | arm64 |
+
+### Images
+
+Put the picture in `public/blog`, then add it with `![What the picture shows](/blog/picture.png)`.
+
+One catch: `{` and `<` have special meaning in these files. Outside code, write them as `\{` and `\<`.

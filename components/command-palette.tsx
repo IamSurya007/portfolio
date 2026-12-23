@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight, Briefcase, Check, Copy, CornerDownLeft, FileText, FolderGit2,
+  ArrowUpRight, BookOpen, Briefcase, Check, Copy, CornerDownLeft, FileText, FolderGit2,
   Github, Home, Instagram, Linkedin, Mail, Search, SunMoon, Twitter, User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ interface Command {
 }
 
 /** Keyboard-first launcher: Ctrl/Cmd + K, or the search button in the top bar. */
-export function CommandPalette() {
+export function CommandPalette({ showBlog }: { showBlog: boolean }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
@@ -49,6 +49,9 @@ export function CommandPalette() {
       { id: "about", label: "About", group: "Navigate", icon: User, keywords: "bio skills education", run: go("/about") },
       { id: "experience", label: "Experience", group: "Navigate", icon: Briefcase, keywords: "work history jobs", run: go("/experience") },
       { id: "projects", label: "Projects", group: "Navigate", icon: FolderGit2, keywords: "work portfolio", run: go("/projects") },
+      ...(showBlog
+        ? [{ id: "blog", label: "Blog", group: "Navigate" as const, icon: BookOpen, keywords: "blogs posts writing articles notes", run: go("/blogs") }]
+        : []),
       { id: "contact", label: "Contact", group: "Navigate", icon: Mail, keywords: "message hire", run: go("/contact") },
       { id: "resume", label: "Resume", group: "Navigate", icon: FileText, keywords: "cv", run: go("/resume") },
       {
@@ -84,7 +87,7 @@ export function CommandPalette() {
       { id: "twitter", label: "X (Twitter)", group: "Elsewhere", icon: Twitter, keywords: "x tweet social", external: true, run: visit(SOCIALS.twitter) },
       { id: "instagram", label: "Instagram", group: "Elsewhere", icon: Instagram, keywords: "insta social photos", external: true, run: visit(SOCIALS.instagram) },
     ];
-  }, [router, close, copied, resolvedTheme, setTheme]);
+  }, [router, close, copied, resolvedTheme, setTheme, showBlog]);
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
