@@ -146,8 +146,9 @@ export function Navbar() {
       </header>
 
       {/* Bottom dock */}
-      {/* On phones the dock spans the screen with icon-over-label tabs; from sm up it's a compact pill. */}
-      <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-50 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] sm:bottom-6 sm:px-4 sm:pb-0">
+      {/* On phones the dock spans the screen with icon-over-label tabs, sized to
+          their labels so "Experience" gets the same side padding as "Home"; from sm up it's a compact pill. */}
+      <div className="pointer-events-none fixed bottom-3 left-0 right-0 z-50 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] sm:bottom-6 sm:px-4 sm:pb-0">
         <motion.nav
           aria-label="Primary"
           initial={{ y: 80, opacity: 0 }}
@@ -155,14 +156,14 @@ export function Navbar() {
           transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           ref={navRef}
           className={cn(
-            "pointer-events-auto relative flex w-full max-w-md items-center gap-0.5 rounded-[1.75rem] p-1.5 sm:w-auto sm:max-w-none sm:gap-1 sm:rounded-full",
+            "pointer-events-auto relative flex w-full max-w-md items-center gap-0.5 rounded-full p-1 sm:w-auto sm:max-w-none sm:gap-1 sm:p-1.5",
             glass
           )}
         >
           {pill && (
             <motion.span
               aria-hidden
-              className="absolute inset-y-1.5 left-0 rounded-[1.375rem] border sm:rounded-full border-border-strong bg-surface-2"
+              className="absolute inset-y-1 left-0 rounded-full border border-border-strong sm:inset-y-1.5 bg-surface-2"
               // Placed instantly when it first appears; slides on every later change.
               initial={false}
               animate={{ x: pill.x, width: pill.width }}
@@ -192,12 +193,12 @@ export function Navbar() {
                 aria-label={item.label}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-full px-0.5 py-2.5 font-medium transition-colors duration-200 sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm",
+                  "relative flex h-11 min-w-0 flex-auto flex-col items-center justify-center gap-1 rounded-full px-0.5 font-medium transition-colors duration-200 sm:h-auto sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm",
                   isActive ? "text-foreground" : "text-muted hover:text-foreground"
                 )}
               >
-                <Icon className={cn("relative z-10 h-5 w-5 sm:h-4 sm:w-4", isActive && "text-primary")} />
-                <span className="relative z-10 max-w-full truncate text-[11px] leading-none tracking-tight sm:text-sm sm:tracking-normal sm:leading-normal">
+                <Icon className={cn("relative z-10 h-[18px] w-[18px] sm:h-4 sm:w-4", isActive && "text-primary")} />
+                <span className="relative z-10 max-w-full truncate text-[10px] leading-none tracking-tight sm:text-sm sm:tracking-normal sm:leading-normal">
                   {item.label}
                 </span>
               </Link>
